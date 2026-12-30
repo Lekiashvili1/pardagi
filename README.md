@@ -1,2 +1,21 @@
-# pardagi
-Pardagi (ფარდაგი): a carpet weaving strategy game for 1-4 players, in the phone's browser
+# Pardagi (ფარდაგი)
+
+A carpet weaving strategy game for one to four players, in English and Georgian.
+
+**Play: https://lekiashvili1.github.io/pardagi/**
+
+Collect dyed yarn, weave carpets that make the next ones cheaper, and win over patrons. When someone reaches 15 points, the round is played out and the most points win.
+
+- Against the computer, on one phone passed around, or online with friends
+- To play online, start a table and send the invitation link
+- On a phone, add it to the home screen to open it like an app; it also works without internet
+
+## თამაში
+
+ხალიჩების ქსოვის სტრატეგიული თამაში ერთიდან ოთხ მოთამაშემდე. ონლაინ სათამაშოდ გახსენი მაგიდა და მეგობრებს ბმული გაუგზავნე.
+
+## Files
+
+Plain web pages, no build tools needed to run it. `js/engine.js` holds the rules, `js/ai.js` the computer players, `js/carpet.js` draws the carpets, `js/rooms-open.js` and `js/net.js` handle online tables. Online tables use free public message servers, so names and moves are not private.
+
+The fonts, Overlock and Noto Sans Georgian, are under the SIL Open Font License (see `fonts/`).
