@@ -73,7 +73,7 @@
     const x = cur.doc;
     if (!x) return head(t('onlineTitle')) + (Date.now() - cur.invited > 9000 ? `<p>${t(window.Rooms.up ? 'tableGone' : 'noLine')}</p><div class="acts"><button class="btn" data-do="toLobby">${t('openTables')}</button></div>` : `<p class="soft">${t('connecting')}</p>`);
     if (seated().length >= 4 - bots(x)) return head(t('onlineFull')) + `<div class="acts"><button class="btn" data-do="toLobby">${t('openTables')}</button></div>`;
-    return `<div class="head"><div class="who">${T().faceOf({ face: x.host?.face })}<h2>${t('invitedBy', { name: x.host?.name })}</h2></div>${T().closer()}</div>${nameField()}<div class="acts"><button class="btn" data-do="acceptTable">${t('join')}</button><button class="btn wool slim" data-do="how">${t('how')}</button></div>`;
+    return `<div class="head"><div class="who">${T().faceOf({ face: x.host?.face })}<h2>${t('invitedBy', { name: x.host?.name })}</h2></div>${T().closer()}</div>${nameField()}<div class="acts"><button class="btn" data-do="acceptTable">${t('join')}</button>${window.Install?.invited(cur.id) || ''}<button class="btn wool slim" data-do="how">${t('how')}</button></div>`;
   }
 
   /* ---------- sitting down and getting up ---------- */

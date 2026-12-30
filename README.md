@@ -8,7 +8,8 @@ Collect dyed yarn, weave carpets that make the next ones cheaper, and win over p
 
 - Against the computer, on one phone passed around, or online with friends
 - To play online, start a table and send the invitation link
-- On a phone, add it to the home screen to open it like an app; it also works without internet
+- **Android:** install [pardagi.apk](https://lekiashvili1.github.io/pardagi/pardagi.apk) once. **iPhone:** open the link in Safari, tap Share, then Add to Home Screen
+- New versions arrive by themselves, and it also works without internet
 
 ## თამაში
 

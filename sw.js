@@ -1,24 +1,24 @@
 // Keeps a copy of the game on the phone. The page itself is asked for fresh every
 // time, so a new version shows as soon as the game is opened; everything else has
 // the version in its address and never needs asking twice.
-const VERSION = '107b464e';
+const VERSION = '225944e1';
 const CACHE = 'pardagi-' + VERSION;
 const FILES = [
   "./",
   "manifest.webmanifest",
-  "css/style.css?v=107b464e",
-  "js/engine.js?v=107b464e",
-  "js/ai.js?v=107b464e",
-  "js/carpet.js?v=107b464e",
-  "js/faces.js?v=107b464e",
-  "js/art.js?v=107b464e",
-  "js/words.js?v=107b464e",
-  "js/sound.js?v=107b464e",
-  "js/line.js?v=107b464e",
-  "js/rooms-open.js?v=107b464e",
-  "js/net.js?v=107b464e",
-  "js/install.js?v=107b464e",
-  "js/game.js?v=107b464e",
+  "css/style.css?v=225944e1",
+  "js/engine.js?v=225944e1",
+  "js/ai.js?v=225944e1",
+  "js/carpet.js?v=225944e1",
+  "js/faces.js?v=225944e1",
+  "js/art.js?v=225944e1",
+  "js/words.js?v=225944e1",
+  "js/sound.js?v=225944e1",
+  "js/line.js?v=225944e1",
+  "js/rooms-open.js?v=225944e1",
+  "js/net.js?v=225944e1",
+  "js/install.js?v=225944e1",
+  "js/game.js?v=225944e1",
   "fonts/noto-sans-georgian-georgian-400-normal.woff2",
   "fonts/noto-sans-georgian-georgian-700-normal.woff2",
   "fonts/noto-sans-georgian-georgian-900-normal.woff2",
@@ -41,6 +41,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request, url = new URL(r.url);
   if (r.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.searchParams.has('now') || url.pathname.endsWith('.apk')) return; // the look for a newer version, and the Android app
   if (r.mode === 'navigate') {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE), late = new Promise((_, no) => setTimeout(no, 4000));

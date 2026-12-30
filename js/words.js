@@ -49,6 +49,7 @@
       noLine: 'No connection. Trying again…', hostAway: 'The host has stepped away', away: 'Stepped away', isAway: '{name} has stepped away', letBot: 'Let the computer play', satIn: 'The computer played for you while you were away. You are back from your next turn.',
       tableGone: 'This table is no longer open.', withoutYou: 'That game started without you.', invitedBy: '{name} invites you to play', inviteText: '{name} invites you to a game of Pardagi:', copied: 'Link copied. Send it to your friends.', tellText: 'Pardagi, a carpet weaving game for your phone:',
       addBot: 'Add a computer player', listed: 'Your table is also in the list that everyone sees.', resumeOnline: 'Back to your online game',
+      installApk: 'Download the Pardagi app and open the file. Android will ask you to allow installing it. You only do this once: the game updates itself.', getApp: 'Download the app', openApp: 'Open in the app', updated: 'The game was updated.',
       install: 'Put it on your phone', installIos: 'In Safari, tap Share, then Add to Home Screen. Pardagi will open like an app.', installHow: 'Open your browser menu and choose Install or Add to Home Screen. Pardagi will open like an app.',
       // how to play
       h1: 'The goal', h1t: 'Weave carpets that earn points. When someone reaches 15, or the total you chose, everyone finishes the round and the most points win. If two are level, the one with fewer carpets wins.',
@@ -96,6 +97,7 @@
       noLine: 'კავშირი არ არის. ვცდით თავიდან…', hostAway: 'მასპინძელი გასულია', away: 'გასულია', isAway: '{name} გასულია', letBot: 'ითამაშოს კომპიუტერმა', satIn: 'სანამ არ იყავი, შენ მაგივრად კომპიუტერი თამაშობდა. შემდეგი სვლიდან შენ აგრძელებ.',
       tableGone: 'ეს მაგიდა უკვე დაიხურა.', withoutYou: 'ეს თამაში უშენოდ დაიწყო.', invitedBy: '{name} სათამაშოდ გეპატიჟება', inviteText: '{name} „ფარდაგის“ სათამაშოდ გეპატიჟება:', copied: 'ბმული დაკოპირდა. გაუგზავნე მეგობრებს.', tellText: '„ფარდაგი“, ხალიჩების ქსოვის თამაში ტელეფონზე:',
       addBot: 'კომპიუტერის დამატება', listed: 'შენი მაგიდა საერთო სიაშიც ჩანს.', resumeOnline: 'ონლაინ თამაშში დაბრუნება',
+      installApk: 'ჩამოტვირთე ფარდაგის აპი და გახსენი ფაილი. Android დაყენების ნებართვას გკითხავს. ეს მხოლოდ ერთხელ დაგჭირდება: თამაში თავისით განახლდება.', getApp: 'აპის ჩამოტვირთვა', openApp: 'აპში გახსნა', updated: 'თამაში განახლდა.',
       install: 'დააყენე ტელეფონზე', installIos: 'Safari-ში დააჭირე გაზიარების ღილაკს და აირჩიე „Add to Home Screen“. ფარდაგი აპივით გაიხსნება.', installHow: 'გახსენი ბრაუზერის მენიუ და აირჩიე „Install“ ან „Add to Home Screen“. ფარდაგი აპივით გაიხსნება.',
       h1: 'მიზანი', h1t: 'მოქსოვე ფარდაგები, რომლებსაც ქულები მოაქვს. როცა ვინმე 15 ქულას ან შენს არჩეულ რაოდენობას მიაღწევს, რაუნდი ბოლომდე თამაშდება და იგებს ის, ვისაც მეტი ქულა აქვს. თანაბარი ქულისას იგებს ის, ვისაც ნაკლები ფარდაგი აქვს.',
       h2: 'შენს სვლაზე გააკეთე ერთი რამ', h2a: 'აიღე 3 სხვადასხვა ფერის ძაფი.', h2b: 'აიღე ერთი ფერის 2 ძაფი, თუ დასტაში 4 ან მეტია.', h2c: 'მოქსოვე ფარდაგი და გადაიხადე ფასი.', h2d: 'შეინახე ფარდაგი მომავლისთვის და აიღე 1 აბრეშუმი. შენახული შეიძლება იყოს 3.',
