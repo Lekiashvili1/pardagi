@@ -30,6 +30,7 @@
   const myName = () => (T().cfg.name || '').trim().slice(0, 14) || Words.WORDS[Words.lang].player.replace('{n}', '').trim();
 
   async function lobby() {
+    if (!window.Rooms.up) startedAt = Date.now();
     T().sheet(view, () => { if (!cur) restTables(); });
     await connect();
     if (state === 'ready') { watchTables(); if (open()) setTimeout(() => T().redraw(), 6000); }

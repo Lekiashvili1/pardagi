@@ -177,11 +177,13 @@
     onStatus(f) { statusHook = f; },
     newId: () => Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 4),
     tables(f) {
+      connect(); // again, after a rest
       const g = () => f(list());
       listeners.add(g); lines?.forEach(l => l.subscribe(T('+'))); g();
       return () => { listeners.delete(g); if (!listeners.size) lines?.forEach(l => l.unsubscribe(T('+'))); };
     },
     table(id, f) {
+      connect();
       const saved = kept[id];
       if (saved) { // what this phone remembers counts as much as what a server says
         if (newer(saved.t, docs.get(T(id)), true)) docs.set(T(id), saved.t);
@@ -208,6 +210,6 @@
     },
     forget(id) { if (kept[id]) { delete kept[id]; keep(); } },
     link: id => location.origin + location.pathname + '#t-' + id,
-    rest() { if (!here && !listeners.size && lines) { lines.forEach(l => l.close()); lines = null; } }, // nothing to listen for
+    rest() { if (!here && !listeners.size && lines) { lines.forEach(l => l.close()); lines = null; docs.clear(); } }, // nothing to listen for; what is heard later will be fresh
   };
 }

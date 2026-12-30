@@ -1,24 +1,24 @@
 // Keeps a copy of the game on the phone. The page itself is asked for fresh every
 // time, so a new version shows as soon as the game is opened; everything else has
 // the version in its address and never needs asking twice.
-const VERSION = 'a9b649b5';
+const VERSION = '107b464e';
 const CACHE = 'pardagi-' + VERSION;
 const FILES = [
   "./",
   "manifest.webmanifest",
-  "css/style.css?v=a9b649b5",
-  "js/engine.js?v=a9b649b5",
-  "js/ai.js?v=a9b649b5",
-  "js/carpet.js?v=a9b649b5",
-  "js/faces.js?v=a9b649b5",
-  "js/art.js?v=a9b649b5",
-  "js/words.js?v=a9b649b5",
-  "js/sound.js?v=a9b649b5",
-  "js/line.js?v=a9b649b5",
-  "js/rooms-open.js?v=a9b649b5",
-  "js/net.js?v=a9b649b5",
-  "js/install.js?v=a9b649b5",
-  "js/game.js?v=a9b649b5",
+  "css/style.css?v=107b464e",
+  "js/engine.js?v=107b464e",
+  "js/ai.js?v=107b464e",
+  "js/carpet.js?v=107b464e",
+  "js/faces.js?v=107b464e",
+  "js/art.js?v=107b464e",
+  "js/words.js?v=107b464e",
+  "js/sound.js?v=107b464e",
+  "js/line.js?v=107b464e",
+  "js/rooms-open.js?v=107b464e",
+  "js/net.js?v=107b464e",
+  "js/install.js?v=107b464e",
+  "js/game.js?v=107b464e",
   "fonts/noto-sans-georgian-georgian-400-normal.woff2",
   "fonts/noto-sans-georgian-georgian-700-normal.woff2",
   "fonts/noto-sans-georgian-georgian-900-normal.woff2",
