@@ -1,10 +1,11 @@
 // Tables on the open internet. There is no game server: small documents are kept on
 // several public relay servers at once, and on the phones of the people playing.
 // A document only ever moves forward, so the newest copy wins, and whoever has a
-// newer one than a server does hands it over.
+// newer one than a server does hands it over. A server may also forget things (some
+// free ones do): the players at a table hand everything to whoever arrives.
 {
   'use strict';
-  const SERVERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
+  const SERVERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://iot.coreflux.cloud:443/mqtt', 'wss://broker.connectmq.com:8084/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
   const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), test = new URLSearchParams(local ? location.search : ''); // only for trying it out on one computer
   const urls = test.get('servers')?.split(',') || SERVERS, haste = +test.get('haste') || 1;
   const ROOT = 'pardagi/v2/', BEAT = 25000 / haste, HOUR = 36e5;
@@ -30,14 +31,14 @@
   const isTable = topic => topic.startsWith(ROOT + 't/');
   function newer(a, b, table) { // is a newer than b?
     if (!b) return true;
-    if (table && rank[a.state] !== rank[b.state]) return rank[a.state] > rank[b.state];
-    return a.r > b.r;
+    if (table) return rank[a.state] !== rank[b.state] ? rank[a.state] > rank[b.state] : a.r > b.r;
+    return a.moves.length !== b.moves.length ? a.moves.length > b.moves.length : a.r > b.r; // moves are only ever added: a shorter page comes from a phone that lost some
   }
   const stamp = old => Math.max(Date.now(), (old?.r || 0) + 1);
 
   function connect() {
     if (lines) return;
-    lines = urls.map(u => new Line(u, { message, state }));
+    lines = urls.map(u => new Line(u, { message, state, calm: () => lines?.some(l => l.up) }));
   }
   function state(line) {
     line.has = new Map();
@@ -45,12 +46,12 @@
       for (const topic of wanted()) line.subscribe(topic);
       setTimeout(() => { if (line.up) for (const topic of ours()) tell(line, topic); }, 1500);
       if (here) line.whisper(NEAR(here.id), JSON.stringify({ u: uid, q: 1 }));
-    }
+    } else if (lines && !lines.some(l => l.up)) lines.forEach(l => l.wake()); // the last one went: try them all at once
     statusHook?.();
   }
-  function tell(line, topic) {
+  function tell(line, topic, again) {
     const d = docs.get(topic);
-    if (d && newer(d, line.has?.get(topic), isTable(topic))) { line.has?.set(topic, d); line.publish(topic, JSON.stringify(d)).catch(() => line.has?.delete(topic)); }
+    if (d && (again || newer(d, line.has?.get(topic), isTable(topic)))) { line.has?.set(topic, d); line.publish(topic, JSON.stringify(d)).catch(() => line.has?.delete(topic)); }
   }
   // Resolves true as soon as one server has it. With no connection it still counts:
   // the phone keeps the document and hands it over when a server is back.
@@ -65,8 +66,8 @@
     if (isTable(topic)) return d.state in rank && d.host && typeof d.host === 'object' && (d.state === 'open' || (Array.isArray(d.seats) && d.seats.length >= 2 && d.seats.length <= 4 && d.seats.every(s => s && typeof s === 'object')));
     return Array.isArray(d.moves) && d.moves.length < 200;
   }
-  function message(topic, text, wasKept, line) {
-    if (topic.startsWith(ROOT + 'p/')) return nearby(topic, text);
+  function message(topic, text, stored, line) {
+    if (topic.startsWith(ROOT + 'p/')) return nearby(topic, text, line);
     if (!text) { // taken down
       line.has?.delete(topic);
       if (isTable(topic) && docs.get(topic)?.state === 'open' && docs.get(topic).host.id !== uid) { docs.delete(topic); changed(topic, true); }
@@ -76,7 +77,6 @@
     try { d = JSON.parse(text); } catch { return; }
     if (!sound(d, topic)) return;
     line.has?.set(topic, d);
-    if (!wasKept) saw(topic.split('/').at(-1));
     const have = docs.get(topic);
     if (newer(d, have, isTable(topic))) { docs.set(topic, d); changed(topic); }
     else if (have !== d && newer(have, d, isTable(topic)) && ours().includes(topic)) tell(line, topic);
@@ -95,12 +95,19 @@
       show(gone && topic === T(here.id));
     }
   }
-  function mergeMine(other) { // the same person on two phones: neither loses a move
-    const m = here.mine, moves = [];
-    for (let i = 0; i < Math.max(m.moves.length, other.moves.length); i++) moves.push(m.moves[i] || other.moves[i] || 0);
-    const same = JSON.stringify(moves) === JSON.stringify(other.moves);
-    here.mine = { ...other, moves, back: [...new Set([...(m.back || []), ...(other.back || [])])], auto: { ...other.auto, ...m.auto } };
-    if (same) { docs.set(SEAT(here.id, uid), here.mine); return; }
+  // The same person twice (the link opened again, or a phone that lost its memory): put
+  // both pages together. Whichever side does it, the result is the same, so it settles.
+  const union = (x, y) => [...new Set([...(x || []), ...(y || [])])].sort((p, q) => p - q);
+  const unions = (x, y) => Object.fromEntries([...new Set([...Object.keys(x || {}), ...Object.keys(y || {})])].sort().map(k => [k, union(x?.[k], y?.[k])]));
+  function mergeMine(other) {
+    const m = here.mine, a = m.moves, b = other.moves, txt = JSON.stringify;
+    const moves = Array.from({ length: Math.max(a.length, b.length) }, (_, i) => {
+      if (!a[i] || !b[i] || txt(a[i]) === txt(b[i])) return a[i] || b[i] || 0;
+      return (a.length !== b.length ? a.length > b.length : txt(a[i]) < txt(b[i])) ? a[i] : b[i];
+    });
+    const both = { moves, back: union(m.back, other.back), auto: unions(m.auto, other.auto) };
+    here.mine = { ...other, ...both };
+    if (txt(both) === txt({ moves: b, back: union(other.back), auto: unions(other.auto) })) { docs.set(SEAT(here.id, uid), here.mine); return; }
     here.mine.r = stamp(other); publish(SEAT(here.id, uid), here.mine);
   }
   function show(gone) {
@@ -110,14 +117,27 @@
     else if (doc?.state === 'done' && kept[id]) { delete kept[id]; keep(); }
     here.tell({ doc, people, gone: !!gone });
   }
-  // Presence: a whisper now and then. Asking (q) makes everyone answer at once.
+  // Presence: a whisper now and then. Whoever arrives asks (q), and gets an answer from
+  // everyone: that they are here, and the pages of this game, in case the server forgot.
   function saw(u) { if (here && u !== uid) { const was = away(u); here.seen.set(u, Date.now()); if (was) show(); } }
-  function nearby(topic, text) {
+  function nearby(topic, text, line) {
     let m;
     try { m = JSON.parse(text); } catch { return; }
     if (!here || topic !== NEAR(here.id) || !m || m.u === uid) return;
     saw(m.u);
-    if (m.q && Date.now() - (here.told || 0) > 900) { here.told = Date.now(); whisper(); }
+    if (!m.q) return;
+    (line.askers ||= new Set()).add(m.u);
+    line.answer ||= setTimeout(() => answer(line), 150 + Math.random() * 150); // one answer for all who ask in the same moment
+  }
+  function answer(line) {
+    const askers = line.askers;
+    line.askers = null; line.answer = 0;
+    if (!here || !line.up) return;
+    if (!document.hidden) line.whisper(NEAR(here.id), JSON.stringify({ u: uid }));
+    for (const topic of ours()) { // everyone sends their own page, and the pages of those who are not here or who ask
+      const writer = isTable(topic) ? docs.get(topic)?.host.id : topic.split('/').at(-1);
+      if (writer === uid || away(writer) || askers.has(writer)) tell(line, topic, true);
+    }
   }
   function whisper(q) { if (here && !document.hidden) for (const line of lines || []) line.whisper(NEAR(here.id), JSON.stringify(q ? { u: uid, q: 1 } : { u: uid })); }
   function away(u) {

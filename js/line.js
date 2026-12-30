@@ -16,7 +16,7 @@
   }
 
   class Line {
-    // hooks: message(topic, text, kept, line), state(line)
+    // hooks: message(topic, text, kept, line), state(line), calm() = no hurry, another server is up
     constructor(url, hooks) {
       this.url = url; this.hooks = hooks; this.up = false; this.dead = false;
       this.topics = new Set(); this.waiting = new Map(); this.nextId = 0; this.tries = 0;
@@ -41,12 +41,12 @@
       this.up = false; this.ws = null;
       for (const w of this.waiting.values()) { clearTimeout(w.timer); w.no(new Error('lost')); }
       this.waiting.clear();
-      if (was) this.hooks.state(this);
       this.retry();
+      if (was) this.hooks.state(this);
     }
     retry() {
       if (this.dead || this.again) return;
-      const ms = Math.min(20000, 800 * 2 ** Math.min(this.tries++, 6)) * (0.7 + Math.random() * 0.6);
+      const ms = Math.min(this.hooks.calm?.() ? 120000 : 20000, 800 * 2 ** Math.min(this.tries++, 8)) * (0.7 + Math.random() * 0.6);
       this.again = setTimeout(() => { this.again = 0; this.open(); }, ms);
     }
     check() { // a phone that slept can hold a dead connection without knowing it
