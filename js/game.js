@@ -10,7 +10,7 @@
   /* ---------- what is remembered between visits ---------- */
   const KEY = 'pardagi.v1';
   const store = {
-    set: { lang: null, sound: true, music: false, fast: false, face: 'braid', rivals: 2, level: 1, target: 15, name: '', pass: null, passTarget: 15, turns: 0 },
+    set: { lang: null, sound: true, music: false, fast: false, face: 'braid', rivals: 2, level: 1, target: 15, name: '', pass: null, passTarget: 15, turns: 0, skin: 'woven' },
     game: null, stats: {},
   };
   function recall(raw) {
@@ -66,14 +66,54 @@
     prev.slice(next.length).forEach(p => p.remove());
     if (at && !el.contains(document.activeElement)) $(`[data-k="${at}"]`, el)?.focus();
   }
-  function paint(root) { // fills in the carpets a piece of page asked for
-    for (const c of $$('canvas[data-rug]', root)) {
+  /* The cards can wear one of several styles (skins/, drawn by PardagiSkin). It is only a
+     look: this phone's own choice, never part of a game, a save or an online table. */
+  const LOOKS = ['original', ...(window.PardagiSkin?.styles || [])];
+  const look = () => (LOOKS.includes(cfg.skin) ? cfg.skin : LOOKS.includes('woven') ? 'woven' : 'original');
+  const skinned = () => look() !== 'original';
+  const ART = { woven: [198, 162], enamel: [180, 151], illustrated: [196, 165] }, WHOLE = [400, 560];
+  const missing = e => console.warn('card art', e?.message || e); // then the original carpet is shown
+  function paint(root) { // fills in the carpets and cards a piece of page asked for
+    const all = q => (root.matches?.(q) ? [root] : []).concat($$(q, root)), style = look(), Skin = window.PardagiSkin;
+    for (const c of all('canvas[data-rug]')) {
       if (c._done) continue;
-      const id = c.dataset.rug, src = C.canvas(id.startsWith('roll') ? id : +id, +(c.dataset.k || 6));
-      c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); c._done = true;
+      const id = c.dataset.rug, src = C.canvas(id.startsWith('roll') ? id : +id, +(c.dataset.k || 6)), g = c.getContext('2d');
+      const bare = skinned() && !id.startsWith('roll') && !c.closest('button[data-pdg-face]'); // not one of the cards on the wall or the shelf
+      c._done = true;
+      const rug = () => { c.width = src.width; c.height = src.height; g.drawImage(src, 0, 0); };
+      if (!bare) { rug(); continue; }
+      if (c.dataset.whole) { [c.width, c.height] = WHOLE; Skin.face(c, E.CARDS[+id], { style, price: false }).catch(e => { missing(e); rug(); }); continue; }
+      const pic = new Image(); // the bare picture, in the same shape as on the card
+      [c.width, c.height] = [ART[style][0] * 2, ART[style][1] * 2];
+      pic.onload = () => { g.imageSmoothingQuality = 'high'; g.drawImage(pic, 0, 0, c.width, c.height); };
+      pic.onerror = () => { missing('no picture ' + id); rug(); };
+      pic.src = Skin.artURL(style, +id);
     }
+    for (const c of all('canvas[data-back]')) if (skinned()) { [c.width, c.height] = WHOLE; Skin.back(c, +c.dataset.back, style); }
+    for (const c of all('canvas[data-look]')) { // the little examples in the settings
+      if (c._done) continue;
+      c._done = true;
+      if (c.dataset.look === 'original') { const src = C.canvas(41, 6); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); } else { [c.width, c.height] = WHOLE; Skin.face(c, E.CARDS[41], { style: c.dataset.look }).catch(missing); }
+    }
+    if (skinned()) for (const b of all('button[data-pdg-face]')) void Skin.refresh(b, E.CARDS, style);
+  }
+  function restyle() { // another style: everything on the screen changes its clothes
+    document.documentElement.dataset.skin = look();
+    for (const c of $$('canvas.pdg-front')) c.remove();
+    for (const b of $$('.pdg-ready')) b.classList.remove('pdg-ready');
+    for (const c of $$('canvas[data-rug]')) c.replaceWith(c.cloneNode()); // a picture still on its way must not land on the new one
+    paint(document.body); warm();
+  }
+  let warming = 0;
+  async function warm() { // brings in the whole deck early, so that no card changes its picture in front of the player
+    const go = ++warming, style = look(), c = document.createElement('canvas');
+    c.width = c.height = 4;
+    if (!skinned()) return;
+    for (const card of E.CARDS) { try { await window.PardagiSkin.face(c, card, { style, artOnly: true }); } catch { return; } if (go !== warming) return; }
   }
   const rugCanvas = (id, k = 6) => `<canvas data-rug="${id}" data-k="${k}"></canvas>`;
+  const cardCanvas = (id, k = 5) => `<canvas data-rug="${id}" data-k="${k}" data-whole="1"></canvas>`; // in a style: the card with its points and colour
+  const backHTML = l => (l && skinned() ? `<canvas data-back="${l}"></canvas>` : '<span class="back-rug"></span>');
   const say = text => { $('#live').textContent = text; };
 
   /* ---------- pieces ---------- */
@@ -85,7 +125,7 @@
       return A.tassel(c, left || A.icon('check'), left ? '' : 'paid');
     }).join('');
     const label = `${designName(id)}, ${t('level', { l: ROMAN[card.level] })}, ${colorName(card.color)}, ${card.points} ${t('points')}, ${t('price')}: ${card.cost.map((n, c) => n ? `${Math.max(0, n - b[c])} ${colorName(c)}` : '').filter(Boolean).join(', ')}`;
-    return `<button class="rug ${can ? 'can' : ''} ${cls}" ${attrs} aria-label="${esc(label)}"><span class="cloth">${rugCanvas(id)}</span>${card.points ? `<b class="tag pts">${card.points}</b>` : ''}${A.ball(card.color)}${price ? `<span class="price">${tags}</span>` : ''}</button>`;
+    return `<button class="rug ${can ? 'can' : ''} ${cls}" ${attrs} ${window.PardagiSkin ? PardagiSkin.attributes(id, b, price) : ''} aria-label="${esc(label)}"><span class="cloth">${rugCanvas(id)}</span>${card.points ? `<b class="tag pts">${card.points}</b>` : ''}${A.ball(card.color)}${price ? `<span class="price">${tags}</span>` : ''}</button>`;
   }
   const squares = (b, cls = '') => b.map((n, c) => A.square(c, n || '', n ? cls : 'none')).join('');
   const colorsText = list => list.map(colorName).join(', ');
@@ -145,8 +185,9 @@
     if (slot._id === id && slot._was !== str) { // same carpet, new price: leave the picture alone
       const tmp = document.createElement('div'); tmp.innerHTML = str;
       const old = $('.rug', slot), now = $('.rug', tmp);
-      old.className = now.className; old.setAttribute('aria-label', now.getAttribute('aria-label'));
-      $('.price', old).replaceWith($('.price', now)); slot._was = str;
+      old.className = now.className + (old.classList.contains('pdg-ready') ? ' pdg-ready' : ''); old.setAttribute('aria-label', now.getAttribute('aria-label'));
+      old.dataset.pdgBonus = now.dataset.pdgBonus ?? ''; // the price in the picture follows too
+      $('.price', old).replaceWith($('.price', now)); slot._was = str; paint(old);
     } else html(slot, str);
     slot._id = id;
   }
@@ -240,10 +281,11 @@
   }
 
   function unroll(slot) { // a new carpet drops open from the rod
-    const cloth = $('.cloth', slot), rug = $('.rug', slot);
+    const rug = $('.rug', slot), card = $('.pdg-front', slot), cloth = card || $('.cloth', slot);
     if (CALM || !cloth || document.hidden) return Promise.resolve();
     Sound.play('unroll');
     rug.style.animation = 'none';
+    if (card) return card.animate([{ transform: 'translateY(-9%) scaleX(0)' }, { transform: 'none' }], { duration: pace(300), easing: 'cubic-bezier(.3,.7,.4,1.1)' }).finished.catch(() => {}).then(() => { rug.style.animation = ''; }); // a card is turned over
     for (const x of [$('.price', rug), $('.pts', rug), $('.ball', rug)]) x?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: pace(430), fill: 'backwards' });
     return cloth.animate([{ clipPath: 'inset(0 -9px 100% -9px)' }, { clipPath: 'inset(0 -9px -14px -9px)' }], { duration: pace(330), easing: 'cubic-bezier(.3,.7,.4,1.1)' }).finished.catch(() => {}).then(() => { rug.style.animation = ''; });
   }
@@ -266,8 +308,8 @@
     const mine = run, before = S, who = S.cur, isMe = who === G.me, picked = sel;
     // where things start from, while they are still on the screen
     const hands = isMe && move.t === 'take' ? $$('#act .hand .ball').map(rectOf) : [];
-    const heldRug = move.id != null && isMe ? rectOf(`#shelf [data-id="${move.id}"] .cloth`) : null;
-    const slotRug = move.id != null ? rectOf(`#market [data-id="${move.id}"] .cloth`) : null;
+    const heldRug = move.id != null && isMe ? rectOf(`#shelf [data-id="${move.id}"]${skinned() ? '' : ' .cloth'}`) : null;
+    const slotRug = move.id != null ? rectOf(`#market [data-id="${move.id}"]${skinned() ? '' : ' .cloth'}`) : null;
     const deckSpot = move.deck ? rectOf(`.roll[data-l="${move.deck}"]`) : null;
     const patronSpots = S.patrons.slice();
     let next;
@@ -295,7 +337,7 @@
       hideSlot(L);
       const seen = isMe || !L.deck;
       await Promise.all([
-        fly(seen ? rugCanvas(L.id) : '<span class="back-rug"></span>', slotRug || deckSpot, to, { ms: 460, end: isMe ? 0.95 : 0.5 }),
+        fly(seen ? cardCanvas(L.id) : backHTML(L.deck), slotRug || deckSpot, to, { ms: 460, end: isMe ? 0.95 : 0.5 }),
         L.silk ? flyYarn([5], pileSpot, () => yarnSpot(who, 5), { delay: 140 }) : null,
       ]);
     } else if (L.t === 'buy') {
@@ -305,7 +347,7 @@
       if (paid.length) flyYarn(paid, c => yarnSpot(who, c), pileSpot, { ms: 380, delay: 0 });
       hideSlot(L);
       if (isMe) await weaving(L.id, to);
-      else { await fly(rugCanvas(L.id), from, to, { ms: 560, end: 0.5 }); Sound.play('done'); }
+      else { await fly(cardCanvas(L.id), from, to, { ms: 560, end: 0.5 }); Sound.play('done'); }
     }
     if (mine !== run) return true;
     if (L.back) { await flyYarn(expand(L.back), c => yarnSpot(who, c), pileSpot, { ms: 360 }); if (mine !== run) return true; }
@@ -326,7 +368,7 @@
   function hideSlot(L) {
     if (L.row == null) return;
     const rug = $('.rug', $$('#market .row').find(r => +r.dataset.l === L.row).children[L.slot + 1]);
-    if (rug) rug.style.visibility = 'hidden';
+    if (rug) { rug.style.visibility = 'hidden'; rug.style.opacity = 0; }
   }
 
   function moveLine(L, i) { // one move in words and little pictures: [words, pictures, plain text]
@@ -486,7 +528,7 @@
       const n = S.decks[l - 1].length, full = me().held.length >= E.HOLD_LIMIT, mine = myTurn();
       if (!n) return null;
       return `<div class="head"><h2>${t('unseen', { l: ROMAN[l] })}</h2>${closer()}</div>
-        <p>${t('unseenText', { n })}</p>${full ? `<p class="soft">${t('shelfFull')}</p>` : ''}
+        <div class="pile-back"><canvas data-back="${l}"></canvas></div><p>${t('unseenText', { n })}</p>${full ? `<p class="soft">${t('shelfFull')}</p>` : ''}
         <div class="acts"><button class="btn" data-do="reserveDeck" data-l="${l}" ${mine && !full ? '' : 'disabled'}>${S.bank[5] ? A.pip(5).replace('class="pip"', 'width="24" height="24"') + t('reserve') : t('reserveNoSilk')}</button>${mine ? '' : `<p class="soft">${t('notNow')}</p>`}</div>`;
     });
     dlg._stay = !myTurn();
@@ -528,11 +570,11 @@
         <div class="field"><span>${t('yarnHeld')}</span><div class="hold">${p.yarn.map((n, c) => `<i class="yn c${c} ${n ? '' : 'none'}">${n || ''}</i>`).join('')}</div></div>
         <div class="field"><span>${t('carpetsWoven')}</span>${p.cards.length ? `<div class="hold">${squares(b)}</div>${wall(p.cards)}` : `<p class="soft">${t('nothing')}</p>`}</div>
         ${p.patrons.length ? `<div class="field"><span>${t('patrons')}</span><div class="tray" style="justify-content:start">${p.patrons.map(id => `<span style="width:56px;height:56px">${patronFace(id)}</span>`).join('')}</div></div>` : ''}
-        <div class="field"><span>${t('reserved')}</span>${p.held.length ? `<div class="wall">${p.held.map(h => h.secret ? `<span class="cell"><span class="back-rug" role="img" aria-label="${t('unseenHidden', { name: nameOf(i) })}"></span></span>` : `<button class="cell" data-do="carpet" data-id="${h.id}">${rugCanvas(h.id, 5)}${E.CARDS[h.id].points ? `<b class="tag">${E.CARDS[h.id].points}</b>` : ''}</button>`).join('')}</div>${p.held.some(h => h.secret) ? `<p class="soft">${t('unseenHidden', { name: nameOf(i) })}</p>` : ''}` : `<p class="soft">${t('nothing')}</p>`}</div>`;
+        <div class="field"><span>${t('reserved')}</span>${p.held.length ? `<div class="wall">${p.held.map(h => h.secret ? `<span class="cell"><span class="back-rug" role="img" aria-label="${t('unseenHidden', { name: nameOf(i) })}"></span></span>` : `<button class="cell" data-do="carpet" data-id="${h.id}">${cardCanvas(h.id)}${E.CARDS[h.id].points ? `<b class="tag">${E.CARDS[h.id].points}</b>` : ''}</button>`).join('')}</div>${p.held.some(h => h.secret) ? `<p class="soft">${t('unseenHidden', { name: nameOf(i) })}</p>` : ''}` : `<p class="soft">${t('nothing')}</p>`}</div>`;
     });
     dlg._stay = true;
   }
-  const wall = ids => `<div class="wall">${ids.map(id => `<span class="cell" role="img" aria-label="${designName(id)}, ${colorName(E.CARDS[id].color)}">${rugCanvas(id, 5)}${E.CARDS[id].points ? `<b class="tag">${E.CARDS[id].points}</b>` : ''}</span>`).join('')}</div>`;
+  const wall = ids => `<div class="wall">${ids.map(id => `<span class="cell" role="img" aria-label="${designName(id)}, ${colorName(E.CARDS[id].color)}">${cardCanvas(id)}${E.CARDS[id].points ? `<b class="tag">${E.CARDS[id].points}</b>` : ''}</span>`).join('')}</div>`;
 
   const storyLine = L => {
     const [words, art] = moveLine(L, L.p);
@@ -548,9 +590,15 @@
   function menuSheet() {
     sheet(() => `<div class="head"><h2>${t('round', { n: roundNo() })}</h2>${closer()}</div>
       <div class="acts"><button class="btn" data-do="close">${t('back')}</button><button class="btn wool slim" data-do="how">${A.icon('help')}${t('how')}</button></div>
-      <div class="acts two">${toggles()}<button class="btn wool slim" data-do="toggle" data-w="fast">${t('speed')}: ${t(cfg.fast ? 'on' : 'off')}</button><button class="btn wool slim" data-do="lang">${Words.WORDS[Words.lang === 'en' ? 'ka' : 'en'].langName}</button></div>
+      ${settings()}
       <div class="acts"><button class="btn wool slim" data-do="leave">${A.icon('door')}${t('leave')}</button></div>`);
     dlg._stay = true;
+  }
+
+  const styles = () => (LOOKS.length < 2 ? '' : `<div class="field"><span>${t('skin')}</span><div class="looks" role="group" aria-label="${t('skin')}">${['woven', 'enamel', 'illustrated', 'original'].map(v => `<button data-do="skin" data-v="${v}" data-k="look${v}" aria-pressed="${v === look()}"><canvas data-look="${v}"></canvas><span>${t('skin_' + v)}</span></button>`).join('')}</div></div>`);
+  const settings = () => `${styles()}<div class="acts two">${toggles()}<button class="btn wool slim" data-do="toggle" data-w="fast">${t('speed')}: ${t(cfg.fast ? 'on' : 'off')}</button><button class="btn wool slim" data-do="lang">${Words.WORDS[Words.lang === 'en' ? 'ka' : 'en'].langName}</button></div>`;
+  function settingsSheet() {
+    sheet(() => `<div class="head"><h2>${t('settings')}</h2>${closer()}</div>${settings()}<div class="acts"><button class="btn" data-do="close">${t('got')}</button></div>`);
   }
 
   function howSheet() {
@@ -685,7 +733,7 @@
     const outside = Rooms.kind === 'open' ? `<button class="tool" data-do="tellFriends" aria-label="${t('share')}">${A.icon('share')}</button>` : `<claude-share hidden><button class="tool" aria-label="${t('share')}">${A.icon('share')}</button></claude-share>`;
     html($('#home'), `<div id="hang"><div class="rod"></div><h1 id="hero" aria-label="Pardagi"><canvas></canvas></h1></div>
       <div id="doors">${main}<div class="two ${rest.length % 2 ? 'odd' : ''}">${rest.map(([go, label]) => `<button class="btn wool slim" data-do="${go}">${label}</button>`).join('')}</div>
-      <div class="tools"><button class="tool" data-do="how">${A.icon('help')}${t('how')}</button><button class="tool ${cfg.music ? '' : 'off'}" data-do="toggle" data-w="music" aria-pressed="${cfg.music}" aria-label="${t('music')}">${A.icon('note')}</button>${outside}${window.Install?.button() || ''}<button class="tool" data-do="lang">${Words.WORDS[Words.lang === 'en' ? 'ka' : 'en'].langName}</button></div></div>`);
+      <div class="tools"><button class="tool" data-do="how">${A.icon('help')}${t('how')}</button><button class="tool" data-do="settings" aria-label="${t('settings')}">${A.icon('settings')}</button>${outside}${window.Install?.button() || ''}<button class="tool" data-do="lang">${Words.WORDS[Words.lang === 'en' ? 'ka' : 'en'].langName}</button></div></div>`);
     heroSize();
   }
   function heroSize() { // hangs the title carpet, as long as the space allows
@@ -707,7 +755,7 @@
 
   /* ---------- taps ---------- */
   const DO = {
-    close: () => closeSheet(), menu: menuSheet, how: howSheet, solo: soloSheet, passOpen: passSheet, story: storySheet, resume, leave, startSolo, startPass,
+    close: () => closeSheet(), menu: menuSheet, settings: settingsSheet, how: howSheet, solo: soloSheet, passOpen: passSheet, story: storySheet, resume, leave, startSolo, startPass,
     home: () => leave(), online: () => Net.lobby(),
     tellFriends: async () => {
       const url = location.origin + location.pathname, text = t('tellText');
@@ -734,6 +782,7 @@
     backDone: () => { const m = { ...page._move, back: page._back.slice() }; commit(m); },
     guest: d => commit({ ...page._move, patron: +d.id }),
     set: d => { cfg[d.w] = +d.v; keep(); redraw(); },
+    skin: d => { if (!LOOKS.includes(d.v) || d.v === look()) return; cfg.skin = d.v; keep(); redraw?.(); restyle(); },
     face: d => { const p = seats()[+d.i], all = [...F.WEAVERS, ...F.COMPUTER], used = seats().map(q => q.face); let k = all.indexOf(p.face); do k = (k + 1) % all.length; while (used.includes(all[k])); p.face = all[k]; keep(); redraw(); },
     seat: () => { const used = seats().map(q => q.face); seats().push({ name: '', face: [...F.WEAVERS, ...F.COMPUTER].find(f => !used.includes(f)) }); keep(); redraw(); },
     unseat: d => { seats().splice(+d.i, 1); keep(); redraw(); },
@@ -760,7 +809,7 @@
   function boot(kept) {
     try { recall(JSON.parse(localStorage.getItem(KEY))); } catch { /* nothing saved, or saving is off */ }
     if (kept?.store) recall(kept.store);
-    speak(); A.install();
+    speak(); A.install(); document.documentElement.dataset.skin = look(); (window.Install?.ready || new Promise(ok => setTimeout(ok, 1200))).then(warm);
     Sound.set('sound', cfg.sound); Sound.on.music = false;
     if (cfg.music) document.addEventListener('pointerdown', () => { if (cfg.music) Sound.set('music', true); }, { once: true });
     if (kept?.playing && store.game) resume(); else home();

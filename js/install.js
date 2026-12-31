@@ -8,9 +8,22 @@
   const inside = !!app || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const android = /Android/i.test(navigator.userAgent);
-  let ask = null;
+  let ask = null, settled;
+  // The change from one version's keeper of files to the next must not meet a rush of
+  // pictures, or a phone can get stuck between the two. Whoever wants many files waits.
+  const ready = new Promise(ok => { settled = ok; });
+  async function settle(reg) {
+    const pause = ms => new Promise(ok => setTimeout(ok, ms));
+    await pause(600);
+    await reg.update().catch(() => {}); // browsers look for a new one in their own time; here it has to be known
+    await pause(300);
+    for (let i = 0; i < 60 && (reg.installing || reg.waiting || !reg.active || reg.active.state !== 'activated'); i++) await pause(500);
+    settled(); await pause(3000);
+    reg.active?.postMessage({ gallery: document.documentElement.dataset.skin || 'woven' });
+  }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('offline copy', e)));
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(settle).catch(e => { console.warn('offline copy', e); settled(); }));
+  else settled();
 
   if (app) { // what a browser has and the inside of an app does not
     const give = (name, value) => { try { Object.defineProperty(navigator, name, { value, configurable: true }); } catch { /* it has its own */ } };
@@ -59,7 +72,7 @@
   const sheet = (text, acts) => Table.sheet(() => `<div class="head"><h2>${Words.t('install')}</h2>${Table.closer()}</div><p>${Words.t(text)}</p><div class="acts">${acts()}</div>`);
   const add = async () => { const r = (ask.prompt(), await ask.userChoice.catch(() => null)); if (r?.outcome === 'accepted') ask = null; return r; };
   window.Install = {
-    VERSION, look: () => { looked = 0; return look(); },
+    VERSION, ready, look: () => { looked = 0; return look(); },
     button: () => (inside || matchMedia('(min-width: 900px)').matches ? '' : `<button class="tool" data-do="install" aria-label="${Words.t('install')}">${Art.icon('phone')}</button>`),
     // under an invitation: whoever has the app can play there
     invited: id => (android && !inside ? `<button class="btn wool slim" data-do="openApp" data-t="${Words.esc(id)}">${Words.t('openApp')}</button>` : ''),

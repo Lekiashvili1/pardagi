@@ -33,6 +33,7 @@
     sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="currentColor"/><path d="M15.5 9q2 3 0 6M18.3 6.5q4 5.5 0 11"/>',
     mute: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
     note: '<path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.7" cy="17.7" rx="2.6" ry="2.1" fill="currentColor"/><ellipse cx="16.7" cy="15.7" rx="2.6" ry="2.1" fill="currentColor"/>',
+    settings: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/><circle cx="9" cy="6.5" r="2.7" fill="currentColor"/><circle cx="15.5" cy="12" r="2.7" fill="currentColor"/><circle cx="8" cy="17.5" r="2.7" fill="currentColor"/>',
     help: '<path d="M8.5 9a3.6 3.6 0 1 1 5.3 3.2q-1.8 1-1.8 2.8" stroke-width="2.4"/><circle cx="12" cy="18.7" r="1.5" fill="currentColor" stroke="none"/>',
     check: '<path d="M4.5 12.5l5 5L20 6.5" stroke-width="3.2"/>',
     yarn: '<circle cx="11.5" cy="11.5" r="8.5"/><path d="M4 14.5Q10 6 19 8M6 18Q12 10.5 20 12.5M9 4Q15 8 16 18.5M16.5 18.5q3 2.5 5.5.5" stroke-width="1.7"/>',

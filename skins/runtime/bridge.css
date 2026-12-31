@@ -1,0 +1,13 @@
+/* Load after the existing game CSS. Keep all layout, focus, affordance and motion on the host button. */
+:where(button.rug[data-pdg-face]) { position:relative; }
+button.rug[data-pdg-face] > canvas.pdg-front {
+  position:absolute; inset:0; width:100%; height:100%; max-width:none; max-height:none;
+  display:block; object-fit:contain; pointer-events:none; visibility:hidden;
+  filter:drop-shadow(0 2px 2px rgba(8,16,23,.32));
+}
+button.rug[data-pdg-face].pdg-ready > :not(canvas.pdg-front) { visibility:hidden; }
+button.rug[data-pdg-face].pdg-ready > canvas.pdg-front { visibility:visible; }
+button.rug[data-pdg-face].pdg-ready.can > canvas.pdg-front {
+  filter:drop-shadow(0 0 2px #fff9c4) drop-shadow(0 0 4px #ffdc71);
+}
+button.rug[data-pdg-face]:focus-visible { outline:3px solid #fff1b4; outline-offset:2px; }

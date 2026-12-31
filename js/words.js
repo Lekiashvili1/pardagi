@@ -7,6 +7,7 @@
       // first screen
       solo: 'Play the computer', pass: 'Pass one phone', online: 'Play online', resume: 'Continue your game',
       resumeAt: 'Round {n}. You have {a}, the leader has {b}.', resumeTop: 'Round {n}. You lead with {a}.', resumeEven: 'Round {n}. Level on {a}.', resumePass: 'Round {n}, {name} is next.', share: 'Share', invite: 'Invite friends',
+      settings: 'Settings', skin: 'Card style', skin_original: 'Original', skin_woven: 'Woven', skin_enamel: 'Enamel', skin_illustrated: 'Illustration',
       how: 'How to play', sound: 'Sound', music: 'Music', speed: 'Fast moves', language: 'Language', on: 'On', off: 'Off',
       // setting up
       soloTitle: 'Play the computer', rivals: 'Opponents', strength: 'Strength', easy: 'Easy', normal: 'Normal', hard: 'Hard',
@@ -64,6 +65,7 @@
       langName: 'ქართული',
       solo: 'კომპიუტერთან თამაში', pass: 'ერთი ტელეფონით', online: 'ონლაინ თამაში', resume: 'თამაშის გაგრძელება',
       resumeAt: 'რაუნდი {n}. შენ გაქვს {a}, ლიდერს {b}.', resumeTop: 'რაუნდი {n}. ლიდერობ {a} ქულით.', resumeEven: 'რაუნდი {n}. ანგარიში თანაბარია: {a}.', resumePass: 'რაუნდი {n}. შემდეგი სვლა: {name}.', share: 'გაზიარება', invite: 'მეგობრების მოწვევა',
+      settings: 'პარამეტრები', skin: 'ბარათების სტილი', skin_original: 'ძველი', skin_woven: 'ნაქსოვი', skin_enamel: 'მინანქარი', skin_illustrated: 'ილუსტრაცია',
       how: 'თამაშის წესები', sound: 'ხმა', music: 'მუსიკა', speed: 'სწრაფი სვლები', language: 'ენა', on: 'ჩართულია', off: 'გამორთულია',
       soloTitle: 'კომპიუტერთან თამაში', rivals: 'მეტოქეები', strength: 'სირთულე', easy: 'მარტივი', normal: 'საშუალო', hard: 'რთული',
       goal: 'რამდენ ქულამდე', goal10: '10, მოკლე', goal15: '15', goal20: '20, გრძელი', start: 'დაწყება', you: 'შენ', changeFace: 'სურათის შეცვლა',

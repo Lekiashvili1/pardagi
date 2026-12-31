@@ -17,6 +17,8 @@ Collect dyed yarn, weave carpets that make the next ones cheaper, and win over p
 
 ## Files
 
+`skins/` holds the three card styles (woven, enamel, illustration): 270 pictures and the code that draws them with the live price. The choice is made in Settings and is only a look, it never changes a game.
+
 Plain web pages, no build tools needed to run it. `js/engine.js` holds the rules, `js/ai.js` the computer players, `js/carpet.js` draws the carpets, `js/rooms-open.js` and `js/net.js` handle online tables. Online tables use free public message servers, so names and moves are not private.
 
 The fonts, Overlock and Noto Sans Georgian, are under the SIL Open Font License (see `fonts/`).

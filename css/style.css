@@ -405,3 +405,28 @@ input[type=text]:focus{outline:none;border-color:var(--wall)}
   .pile{height:48px}.pile .ball{width:44px;height:44px}
   #bar{min-height:52px;margin-top:5px}#mine{padding:13px 0 5px}
 }
+
+/* the styles of the cards (skins/runtime/bridge.css puts the card itself over the carpet) */
+.looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.looks button{display:grid;grid-template-columns:46px minmax(0,1fr);gap:9px;align-items:center;padding:6px 7px;background:var(--wool-lo);clip-path:var(--notch);font-weight:700;line-height:1.15;text-align:left}
+.looks button[aria-pressed=true]{background:var(--wall);color:#fffdf5}
+.looks canvas{display:block;width:46px;height:64px;object-fit:contain}
+.looks span{overflow-wrap:anywhere}
+[lang=ka] .looks button{font-size:14px;gap:7px}
+.btn .icon{flex:none}
+@media (max-width:359px){.looks button{grid-template-columns:36px minmax(0,1fr);gap:5px;padding:5px}.looks canvas{width:36px;height:50px}[lang=ka] .looks button{font-size:12px}}
+.pile-back{display:grid;justify-items:center}
+.pile-back canvas{width:92px;display:block}
+:root[data-skin=original] .pile-back{display:none}
+:root:not([data-skin=original]) .keep .rug{--w:40px;height:56px;margin-top:0}
+:root:not([data-skin=original]) .keep.none{height:56px;width:40px;clip-path:none;border-radius:4px}
+:root:not([data-skin=original]) button.rug.pdg-ready.can>.pdg-front{filter:drop-shadow(0 2px 3px #06262bb3)}
+:root:not([data-skin=original]) .rug.pdg-ready.can::after{content:"";position:absolute;inset:-3px;border:3px solid var(--saffron);border-radius:calc(var(--w)*.085);box-shadow:0 0 0 1.5px #fff6d8,0 0 9px 1px #ffcf3f;pointer-events:none}
+:root:not([data-skin=original]) .keep .rug.pdg-ready.can::after{inset:-2px;border-width:2px;box-shadow:0 0 5px #ffcf3f}
+:root:not([data-skin=original]) .mini canvas{object-fit:cover}
+:root:not([data-skin=original]) .loom .warp{aspect-ratio:6/5;width:min(66vw,34vh,280px)}
+:root:not([data-skin=original]) .wall .cell{box-shadow:none}
+:root:not([data-skin=original]) .wall .cell>.tag{display:none}
+:root:not([data-skin=original]) .back-rug{aspect-ratio:5/7;border-radius:5px}
+:root:not([data-skin=original]) .big .frame::after{display:none}
+:root:not([data-skin=original]) #fx canvas[data-whole],:root:not([data-skin=original]) #fx canvas[data-back]{object-fit:contain}
